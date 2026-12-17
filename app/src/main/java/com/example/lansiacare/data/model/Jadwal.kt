@@ -15,3 +15,11 @@ data class Jadwal(
     val idAkun: Int? = null
 )
 
+data class JadwalRequest(
+    @SerializedName("nama_kegiatan")
+    val namaKegiatan: String,
+    val tanggal: String,
+    val waktu: String,
+    val lokasi: String,
+    val keterangan: String? = null
+)
