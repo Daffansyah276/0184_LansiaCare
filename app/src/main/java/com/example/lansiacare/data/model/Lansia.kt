@@ -25,3 +25,22 @@ data class Lansia(
     val idAkun: Int? = null
 )
 
+data class LansiaRequest(
+    val nik: String,
+    @SerializedName("nama_lengkap")
+    val namaLengkap: String,
+    @SerializedName("tanggal_lahir")
+    val tanggalLahir: String,
+    @SerializedName("jenis_kelamin")
+    val jenisKelamin: String,
+    val alamat: String,
+    @SerializedName("tensi_sistolik")
+    val tensiSistolik: Int? = null,
+    @SerializedName("tensi_diastolik")
+    val tensiDiastolik: Int? = null,
+    @SerializedName("gula_darah")
+    val gulaDarah: Int? = null,
+    @SerializedName("tanggal_periksa")
+    val tanggalPeriksa: String? = null
+)
+
