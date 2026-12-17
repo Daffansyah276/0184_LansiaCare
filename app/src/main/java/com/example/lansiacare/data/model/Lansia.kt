@@ -44,3 +44,13 @@ data class LansiaRequest(
     val tanggalPeriksa: String? = null
 )
 
+data class PemeriksaanRequest(
+    @SerializedName("tensi_sistolik")
+    val tensiSistolik: Int,
+    @SerializedName("tensi_diastolik")
+    val tensiDiastolik: Int,
+    @SerializedName("gula_darah")
+    val gulaDarah: Int,
+    @SerializedName("tanggal_periksa")
+    val tanggalPeriksa: String? = null
+)
