@@ -1,0 +1,50 @@
+package com.example.lansiacare.data.repository
+
+import com.example.lansiacare.data.local.TokenManager
+import com.example.lansiacare.data.local.UserSession
+import com.example.lansiacare.data.model.Akun
+import com.example.lansiacare.data.model.LoginRequest
+import com.example.lansiacare.data.model.RegisterRequest
+import com.example.lansiacare.data.model.UpdateProfileRequest
+import com.example.lansiacare.data.remote.ApiService
+import kotlinx.coroutines.flow.Flow
+
+class AuthRepository(
+    private val apiService: ApiService,
+    private val tokenManager: TokenManager
+) {
+    val sessionFlow: Flow<UserSession> = tokenManager.sessionFlow
+
+    suspend fun register(
+        namaLengkap: String,
+        username: String,
+        password: String,
+        role: String
+    ): Resource<Akun> {
+        return try {
+            val response = apiService.register(
+                RegisterRequest(
+                    namaLengkap = namaLengkap.trim(),
+                    username = username.trim(),
+                    password = password,
+                    role = role
+                )
+            )
+            if (response.isSuccessful) {
+                val body = response.body()
+                val akun = body?.data
+                if (akun != null) {
+                    Resource.Success(akun, body.message ?: "Registrasi akun berhasil.")
+                } else {
+                    Resource.Error("Respons server tidak valid.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
+}
+
