@@ -28,4 +28,11 @@ object RetrofitClient {
         }
     }
 
+    fun getApiService(context: Context): ApiService {
+        return apiService ?: synchronized(this) {
+            apiService ?: createApiService(getTokenManager(context)).also {
+                apiService = it
+            }
+        }
+    }
 
