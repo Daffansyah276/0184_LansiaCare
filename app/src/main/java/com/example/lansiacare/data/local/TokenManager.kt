@@ -72,3 +72,26 @@ class TokenManager(private val context: Context) {
         }
     }
 
+    suspend fun updateTokens(accessToken: String, refreshToken: String?) {
+        context.dataStore.edit { prefs ->
+            prefs[ACCESS_TOKEN_KEY] = accessToken
+            if (!refreshToken.isNullOrBlank()) {
+                prefs[REFRESH_TOKEN_KEY] = refreshToken
+            }
+        }
+    }
+
+    suspend fun updateProfileInfo(akun: Akun) {
+        context.dataStore.edit { prefs ->
+            prefs[NAMA_LENGKAP_KEY] = akun.namaLengkap
+            prefs[USERNAME_KEY] = akun.username
+            prefs[ROLE_KEY] = akun.role
+        }
+    }
+
+    suspend fun clearSession() {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+        }
+    }
+}
