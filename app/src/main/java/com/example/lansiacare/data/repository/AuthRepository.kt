@@ -71,5 +71,24 @@ class AuthRepository(
             NetworkUtils.handleException(e)
         }
     }
-}
 
+    suspend fun getProfile(): Resource<Akun> {
+        return try {
+            val response = apiService.getProfile()
+            if (response.isSuccessful) {
+                val akun = response.body()?.data
+                if (akun != null) {
+                    tokenManager.updateProfileInfo(akun)
+                    Resource.Success(akun)
+                } else {
+                    Resource.Error("Profil tidak ditemukan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
+}
