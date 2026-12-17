@@ -91,4 +91,38 @@ class AuthRepository(
         }
     }
 
+    suspend fun updateProfile(
+        namaLengkap: String,
+        username: String,
+        password: String?
+    ): Resource<Akun> {
+        return try {
+            val cleanPassword = password?.takeIf { it.isNotBlank() }
+            val response = apiService.updateProfile(
+                UpdateProfileRequest(
+                    namaLengkap = namaLengkap.trim(),
+                    username = username.trim(),
+                    password = cleanPassword
+                )
+            )
+            if (response.isSuccessful) {
+                val body = response.body()
+                val akun = body?.data
+                if (akun != null) {
+                    tokenManager.updateProfileInfo(akun)
+                    Resource.Success(akun, body.message ?: "Profil akun berhasil diperbarui.")
+                } else {
+                    Resource.Error("Gagal memperbarui profil.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
+    suspend fun logout() {
+        tokenManager.clearSession()
+    }
 }
