@@ -46,5 +46,30 @@ class AuthRepository(
         }
     }
 
+    suspend fun login(username: String, password: String): Resource<Akun> {
+        return try {
+            val response = apiService.login(
+                LoginRequest(
+                    username = username.trim(),
+                    password = password
+                )
+            )
+            if (response.isSuccessful) {
+                val body = response.body()
+                val token = body?.token
+                val akun = body?.data
+                if (!token.isNullOrBlank() && akun != null) {
+                    tokenManager.saveSession(token, body.refreshToken, akun)
+                    Resource.Success(akun, body.message ?: "Login berhasil.")
+                } else {
+                    Resource.Error("Token autentikasi tidak diterima dari server.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 }
 
