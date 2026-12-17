@@ -17,3 +17,15 @@ data class AuthResponse(
     val data: Akun? = null
 )
 
+data class RefreshResponse(
+    val status: String,
+    val message: String? = null,
+    val token: String? = null,
+    @SerializedName("refresh_token")
+    val refreshToken: String? = null
+)
+
+data class ErrorResponse(
+    val status: String? = null,
+    val message: String? = null
+)
