@@ -23,3 +23,35 @@ data class JadwalUiState(
     val navigateBack: Boolean = false
 )
 
+class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(JadwalUiState())
+    val uiState: StateFlow<JadwalUiState> = _uiState.asStateFlow()
+
+    private var searchJob: Job? = null
+
+    fun loadJadwal(search: String = _uiState.value.searchQuery) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            when (val result = repository.getAllJadwal(search)) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        jadwalList = result.data
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = result.message
+                    )
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+
+
+
+}
