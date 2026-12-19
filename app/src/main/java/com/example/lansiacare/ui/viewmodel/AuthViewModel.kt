@@ -58,4 +58,70 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
+    fun register(
+        namaLengkap: String,
+        username: String,
+        password: String,
+        confirmPassword: String,
+        role: String
+    ) {
+        when {
+            namaLengkap.isBlank() || username.isBlank() || password.isBlank() -> {
+                _uiState.value = AuthUiState(errorMessage = "Semua kolom wajib harus diisi.")
+                return
+            }
+            username.contains("@") && !android.util.Patterns.EMAIL_ADDRESS.matcher(username.trim()).matches() -> {
+                _uiState.value = AuthUiState(errorMessage = "Format alamat email tidak valid.")
+                return
+            }
+            !username.contains("@") && (username.trim().length < 3 || username.trim().contains(" ")) -> {
+                _uiState.value = AuthUiState(errorMessage = "Username minimal 3 karakter dan tanpa spasi.")
+                return
+            }
+            password.length < 6 -> {
+                _uiState.value = AuthUiState(errorMessage = "Kata sandi minimal 6 karakter.")
+                return
+            }
+            password != confirmPassword -> {
+                _uiState.value = AuthUiState(errorMessage = "Konfirmasi kata sandi tidak cocok.")
+                return
+            }
+        }
 
+        viewModelScope.launch {
+            _uiState.value = AuthUiState(isLoading = true)
+            when (val result = authRepository.register(namaLengkap, username, password, role)) {
+                is Resource.Success -> {
+                    _uiState.value = AuthUiState(
+                        isLoading = false,
+                        successMessage = result.message ?: "Registrasi berhasil! Silakan masuk.",
+                        isRegisterSuccess = true
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = AuthUiState(
+                        isLoading = false,
+                        errorMessage = result.message
+                    )
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun clearMessages() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null,
+            isLoginSuccess = false,
+            isRegisterSuccess = false
+        )
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            authRepository.logout()
+            _uiState.value = AuthUiState()
+        }
+    }
+}
