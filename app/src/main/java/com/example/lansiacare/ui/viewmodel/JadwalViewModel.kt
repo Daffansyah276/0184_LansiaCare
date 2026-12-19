@@ -60,5 +60,71 @@ class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
         }
     }
 
+    fun saveJadwal(
+        editingId: Int?,
+        namaKegiatan: String,
+        tanggal: String,
+        waktu: String,
+        lokasi: String,
+        keterangan: String
+    ) {
+        val cleanNama = namaKegiatan.trim()
+        val cleanTanggal = tanggal.trim()
+        val cleanWaktu = waktu.trim()
+        val cleanLokasi = lokasi.trim()
+        val cleanKet = keterangan.trim().takeIf { it.isNotEmpty() }
+
+        when {
+            cleanNama.isEmpty() || cleanTanggal.isEmpty() || cleanWaktu.isEmpty() || cleanLokasi.isEmpty() -> {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "Nama kegiatan, tanggal, waktu, dan lokasi wajib diisi."
+                )
+                return
+            }
+            !cleanTanggal.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) -> {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "Format tanggal harus YYYY-MM-DD."
+                )
+                return
+            }
+        }
+
+        val request = JadwalRequest(
+            namaKegiatan = cleanNama,
+            tanggal = cleanTanggal,
+            waktu = cleanWaktu,
+            lokasi = cleanLokasi,
+            keterangan = cleanKet
+        )
+
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isSubmitting = true, errorMessage = null)
+            val result = if (editingId == null) {
+                repository.createJadwal(request)
+            } else {
+                repository.updateJadwal(editingId, request)
+            }
+            when (result) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        actionMessage = result.message,
+                        navigateBack = true
+                    )
+                    loadJadwal()
+                }
+                is Resource.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        errorMessage = result.message
+                    )
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+
+
 
 }
