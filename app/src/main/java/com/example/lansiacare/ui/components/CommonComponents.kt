@@ -160,6 +160,82 @@ fun VitalStatusPill(
     }
 }
 
+@Composable
+fun VitalOverviewCard(
+    title: String,
+    valueText: String,
+    unitText: String,
+    icon: ImageVector,
+    indicator: VitalIndicator,
+    modifier: Modifier = Modifier
+) {
+    val accentColor = when (indicator.level) {
+        VitalLevel.NORMAL -> StatusNormal
+        VitalLevel.WARNING -> StatusWarning
+        VitalLevel.HIGH -> StatusHigh
+        VitalLevel.UNCHECKED -> CareBlue
+    }
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = CareBlueSoft,
+        border = BorderStroke(1.dp, CareBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(accentColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = accentColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = valueText,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (indicator.level == VitalLevel.UNCHECKED) TextSecondary else accentColor
+                )
+                if (unitText.isNotEmpty() && indicator.level != VitalLevel.UNCHECKED) {
+                    Text(
+                        text = unitText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(bottom = 3.dp)
+                    )
+                }
+            }
+
+            VitalStatusPill(indicator = indicator)
+        }
+    }
+}
 
 
 
