@@ -21,4 +21,24 @@ class JadwalRepository(private val apiService: ApiService) {
         }
     }
 
+    suspend fun getJadwalById(id: Int): Resource<Jadwal> {
+        return try {
+            val response = apiService.getJadwalById(id)
+            if (response.isSuccessful) {
+                val item = response.body()?.data
+                if (item != null) {
+                    Resource.Success(item)
+                } else {
+                    Resource.Error("Data jadwal kegiatan tidak ditemukan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
+
+    
 }
