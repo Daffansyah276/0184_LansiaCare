@@ -20,3 +20,42 @@ data class AuthUiState(
     val isRegisterSuccess: Boolean = false
 )
 
+class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
+
+    val sessionState: StateFlow<UserSession?> = authRepository.sessionFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
+    private val _uiState = MutableStateFlow(AuthUiState())
+    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    fun login(username: String, password: String) {
+        if (username.isBlank() || password.isBlank()) {
+            _uiState.value = AuthUiState(errorMessage = "Username/email dan kata sandi wajib diisi.")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.value = AuthUiState(isLoading = true)
+            when (val result = authRepository.login(username, password)) {
+                is Resource.Success -> {
+                    _uiState.value = AuthUiState(
+                        isLoading = false,
+                        successMessage = result.message,
+                        isLoginSuccess = true
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = AuthUiState(
+                        isLoading = false,
+                        errorMessage = result.message
+                    )
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+
