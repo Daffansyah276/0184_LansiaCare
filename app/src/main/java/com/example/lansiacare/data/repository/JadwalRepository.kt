@@ -77,4 +77,16 @@ class JadwalRepository(private val apiService: ApiService) {
         }
     }
 
+    suspend fun deleteJadwal(id: Int): Resource<Unit> {
+        return try {
+            val response = apiService.deleteJadwal(id)
+            if (response.isSuccessful) {
+                Resource.Success(Unit, response.body()?.message ?: "Jadwal kegiatan Posyandu berhasil dihapus.")
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 }
