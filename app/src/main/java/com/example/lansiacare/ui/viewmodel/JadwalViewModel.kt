@@ -146,5 +146,11 @@ class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
         }
     }
 
-
+    fun consumeMessages() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            actionMessage = null,
+            navigateBack = false
+        )
+    }
 }
