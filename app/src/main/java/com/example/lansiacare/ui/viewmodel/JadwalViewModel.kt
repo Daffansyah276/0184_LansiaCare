@@ -51,7 +51,14 @@ class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
         }
     }
 
-
+    fun onSearchQueryChange(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(350)
+            loadJadwal(query)
+        }
+    }
 
 
 }
