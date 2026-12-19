@@ -39,6 +39,24 @@ class JadwalRepository(private val apiService: ApiService) {
         }
     }
 
+    suspend fun createJadwal(request: JadwalRequest): Resource<Jadwal> {
+        return try {
+            val response = apiService.createJadwal(request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                val item = body?.data
+                if (item != null) {
+                    Resource.Success(item, body.message ?: "Jadwal kegiatan Posyandu berhasil ditambahkan.")
+                } else {
+                    Resource.Error("Gagal menyimpan jadwal kegiatan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 
     
 }
