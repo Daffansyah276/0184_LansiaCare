@@ -133,7 +133,32 @@ fun RoleBadge(
     }
 }
 
+@Composable
+fun VitalStatusPill(
+    indicator: VitalIndicator,
+    modifier: Modifier = Modifier
+) {
+    val (bg, fg) = when (indicator.level) {
+        VitalLevel.NORMAL -> StatusNormalBg to StatusNormal
+        VitalLevel.WARNING -> StatusWarningBg to StatusWarning
+        VitalLevel.HIGH -> StatusHighBg to StatusHigh
+        VitalLevel.UNCHECKED -> StatusUncheckedBg to StatusUnchecked
+    }
 
+    Surface(
+        modifier = modifier,
+        color = bg,
+        shape = RoundedCornerShape(50)
+    ) {
+        Text(
+            text = indicator.label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = fg,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
 
 
 
