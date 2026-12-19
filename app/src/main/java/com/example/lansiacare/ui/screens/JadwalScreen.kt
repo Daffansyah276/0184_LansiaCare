@@ -114,6 +114,71 @@ fun JadwalScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
 
+            LansiaSearchBar(
+                query = uiState.searchQuery,
+                onQueryChange = onSearchChange,
+                placeholder = "Cari kegiatan, tanggal, atau lokasi..."
+            )
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (!uiState.errorMessage.isNullOrBlank()) {
+                ErrorBanner(
+                    message = uiState.errorMessage,
+                    onRetry = onRefresh
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            when {
+                uiState.isLoading && uiState.jadwalList.isEmpty() -> {
+                    LoadingStateView("Memuat jadwal kegiatan Posyandu...")
+                }
+                uiState.jadwalList.isEmpty() -> {
+                    EmptyStateView(
+                        title = "Belum ada jadwal kegiatan",
+                        subtitle = if (uiState.searchQuery.isNotBlank()) {
+                            "Tidak ada jadwal yang cocok dengan \"${uiState.searchQuery}\"."
+                        } else if (isPetugas) {
+                            "Tekan tombol + di kanan bawah untuk membuat jadwal kegiatan Posyandu."
+                        } else {
+                            "Belum ada jadwal kegiatan Posyandu yang dipublikasikan."
+                        },
+                        icon = Icons.Rounded.EventBusy
+                    )
+                }
+                else -> {
+                    LazyColumn(
+                        contentPadding = PaddingValues(top = 4.dp, bottom = 92.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(uiState.jadwalList, key = { it.idJadwal }) { jadwal ->
+                            JadwalCard(
+                                jadwal = jadwal,
+                                isPetugas = isPetugas,
+                                onEdit = { onEditClick(jadwal) },
+                                onDelete = { jadwalToDelete = jadwal }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (isPetugas) {
+            FloatingActionButton(
+                onClick = onAddClick,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = 20.dp),
+                shape = RoundedCornerShape(16.dp),
+                containerColor = CareBlue,
+                contentColor = Color.White
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = "Tambah Jadwal")
+            }
+        }
+    }
 }
