@@ -124,7 +124,27 @@ class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
         }
     }
 
-
+    fun deleteJadwal(id: Int) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isSubmitting = true, errorMessage = null)
+            when (val result = repository.deleteJadwal(id)) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        actionMessage = result.message
+                    )
+                    loadJadwal()
+                }
+                is Resource.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        errorMessage = result.message
+                    )
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
 
 
 }
