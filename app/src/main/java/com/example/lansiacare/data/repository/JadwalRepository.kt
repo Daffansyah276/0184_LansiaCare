@@ -58,5 +58,23 @@ class JadwalRepository(private val apiService: ApiService) {
         }
     }
 
-    
+    suspend fun updateJadwal(id: Int, request: JadwalRequest): Resource<Jadwal> {
+        return try {
+            val response = apiService.updateJadwal(id, request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                val item = body?.data
+                if (item != null) {
+                    Resource.Success(item, body.message ?: "Jadwal kegiatan Posyandu berhasil diperbarui.")
+                } else {
+                    Resource.Error("Gagal memperbarui jadwal kegiatan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
 }
