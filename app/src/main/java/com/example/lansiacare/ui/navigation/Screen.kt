@@ -6,5 +6,9 @@ sealed class Screen(val route: String) {
     data object Register : Screen("register")
     data object Main : Screen("main")
 
+    data object LansiaDetail : Screen("lansia_detail/{id}") {
+        fun createRoute(id: Int) = "lansia_detail/$id"
+    }
+
 
 }
