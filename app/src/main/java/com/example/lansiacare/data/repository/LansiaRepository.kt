@@ -78,6 +78,23 @@ class LansiaRepository(private val apiService: ApiService) {
         }
     }
 
-
-
+    suspend fun updatePemeriksaanVital(id: Int, request: PemeriksaanRequest): Resource<Lansia> {
+        return try {
+            val response = apiService.updatePemeriksaanVital(id, request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                val item = body?.data
+                if (item != null) {
+                    Resource.Success(item, body.message ?: "Parameter kesehatan vital berhasil diperbarui.")
+                } else {
+                    Resource.Error("Gagal memperbarui pemeriksaan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+    
 }
