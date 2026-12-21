@@ -39,8 +39,44 @@ class LansiaRepository(private val apiService: ApiService) {
             NetworkUtils.handleException(e)
         }
     }
-    
 
+    suspend fun createLansia(request: LansiaRequest): Resource<Lansia> {
+        return try {
+            val response = apiService.createLansia(request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                val item = body?.data
+                if (item != null) {
+                    Resource.Success(item, body.message ?: "Data peserta lansia berhasil ditambahkan.")
+                } else {
+                    Resource.Error("Gagal menyimpan data peserta.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+
+    suspend fun updateLansia(id: Int, request: LansiaRequest): Resource<Lansia> {
+        return try {
+            val response = apiService.updateLansia(id, request)
+            if (response.isSuccessful) {
+                val body = response.body()
+                val item = body?.data
+                if (item != null) {
+                    Resource.Success(item, body.message ?: "Data peserta lansia berhasil diperbarui.")
+                } else {
+                    Resource.Error("Gagal memperbarui data peserta.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 
 
 
