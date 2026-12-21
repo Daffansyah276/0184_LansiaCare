@@ -96,5 +96,17 @@ class LansiaRepository(private val apiService: ApiService) {
             NetworkUtils.handleException(e)
         }
     }
-    
+
+    suspend fun deleteLansia(id: Int): Resource<Unit> {
+        return try {
+            val response = apiService.deleteLansia(id)
+            if (response.isSuccessful) {
+                Resource.Success(Unit, response.body()?.message ?: "Data peserta lansia berhasil dihapus.")
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 }
