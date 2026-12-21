@@ -320,4 +320,114 @@
                     }
                 }
 
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = SurfaceWhite,
+                    border = BorderStroke(1.dp, CareBorder)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Parameter Kesehatan Vital (Opsional)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = "Boleh dikosongkan jika peserta belum diperiksa.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedTextField(
+                                value = tensiSistolik,
+                                onValueChange = { tensiSistolik = it.filter(Char::isDigit) },
+                                label = { Text("Sistolik (mmHg)") },
+                                placeholder = { Text("120") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = CareBlue,
+                                    unfocusedBorderColor = CareBorder
+                                )
+                            )
+                            OutlinedTextField(
+                                value = tensiDiastolik,
+                                onValueChange = { tensiDiastolik = it.filter(Char::isDigit) },
+                                label = { Text("Diastolik (mmHg)") },
+                                placeholder = { Text("80") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = CareBlue,
+                                    unfocusedBorderColor = CareBorder
+                                )
+                            )
+                        }
+
+                        OutlinedTextField(
+                            value = gulaDarah,
+                            onValueChange = { gulaDarah = it.filter(Char::isDigit) },
+                            label = { Text("Kadar Gula Darah (mg/dL)") },
+                            placeholder = { Text("Contoh: 110") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = CareBlue,
+                                unfocusedBorderColor = CareBorder
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Button(
+                    onClick = {
+                        viewModel.saveLansia(
+                            editingId = editingId,
+                            nik = nik,
+                            namaLengkap = namaLengkap,
+                            tanggalLahir = tanggalLahir,
+                            jenisKelamin = jenisKelamin,
+                            alamat = alamat,
+                            tensiSistolikText = tensiSistolik,
+                            tensiDiastolikText = tensiDiastolik,
+                            gulaDarahText = gulaDarah
+                        )
+                    },
+                    enabled = !uiState.isSubmitting,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
+                ) {
+                    if (uiState.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White,
+                            strokeWidth = 2.5.dp
+                        )
+                    } else {
+                        Text(
+                            text = if (isEdit) "Simpan Perubahan" else "Simpan Peserta Lansia",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
     }
