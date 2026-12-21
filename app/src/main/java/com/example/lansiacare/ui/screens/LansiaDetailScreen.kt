@@ -475,4 +475,123 @@ private fun BiodataRow(
     }
 }
 
+@Composable
+private fun VitalExamDialog(
+    initialSistolik: String,
+    initialDiastolik: String,
+    initialGula: String,
+    isSubmitting: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit
+) {
+    var sistolik by remember { mutableStateOf(initialSistolik) }
+    var diastolik by remember { mutableStateOf(initialDiastolik) }
+    var gula by remember { mutableStateOf(initialGula) }
+    var localError by remember { mutableStateOf<String?>(null) }
 
+    AlertDialog(
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
+        title = {
+            Text(
+                text = "Catat Pemeriksaan Vital",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Masukkan hasil pengukuran tensimeter & glukometer terbaru.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+
+                if (localError != null) {
+                    Text(
+                        text = localError!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = StatusHigh
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = sistolik,
+                        onValueChange = { sistolik = it.filter(Char::isDigit) },
+                        label = { Text("Sistolik (mmHg)") },
+                        placeholder = { Text("120") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = CareBlue,
+                            unfocusedBorderColor = CareBorder
+                        )
+                    )
+                    OutlinedTextField(
+                        value = diastolik,
+                        onValueChange = { diastolik = it.filter(Char::isDigit) },
+                        label = { Text("Diastolik (mmHg)") },
+                        placeholder = { Text("80") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = CareBlue,
+                            unfocusedBorderColor = CareBorder
+                        )
+                    )
+                }
+
+                OutlinedTextField(
+                    value = gula,
+                    onValueChange = { gula = it.filter(Char::isDigit) },
+                    label = { Text("Kadar Gula Darah (mg/dL)") },
+                    placeholder = { Text("Contoh: 110") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CareBlue,
+                        unfocusedBorderColor = CareBorder
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val sis = sistolik.toIntOrNull()
+                    val dia = diastolik.toIntOrNull()
+                    val gul = gula.toIntOrNull()
+                    when {
+                        sis == null || sis !in 40..300 -> localError = "Sistolik harus 40–300 mmHg."
+                        dia == null || dia !in 20..200 -> localError = "Diastolik harus 20–200 mmHg."
+                        gul == null || gul !in 20..1000 -> localError = "Gula darah harus 20–1000 mg/dL."
+                        else -> onSave(sistolik, diastolik, gula)
+                    }
+                },
+                enabled = !isSubmitting,
+                colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
+            ) {
+                if (isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("Simpan")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
+                Text("Batal", color = TextSecondary)
+            }
+        }
+    )
+}
