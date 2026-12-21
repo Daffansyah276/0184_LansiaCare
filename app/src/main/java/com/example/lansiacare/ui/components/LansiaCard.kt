@@ -159,3 +159,53 @@ fun LansiaCard(
         }
     }
 }
+
+@Composable
+private fun CompactVitalChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String,
+    level: VitalLevel,
+    modifier: Modifier = Modifier
+) {
+    val (bg, fg) = when (level) {
+        VitalLevel.NORMAL -> StatusNormalBg to StatusNormal
+        VitalLevel.WARNING -> StatusWarningBg to StatusWarning
+        VitalLevel.HIGH -> StatusHighBg to StatusHigh
+        VitalLevel.UNCHECKED -> StatusUncheckedBg to StatusUnchecked
+    }
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = bg
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = fg,
+                modifier = Modifier.size(16.dp)
+            )
+            Column {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = fg.copy(alpha = 0.85f)
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = fg,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
