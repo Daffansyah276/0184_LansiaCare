@@ -179,6 +179,145 @@
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceWhite)
                 )
             }
-        ) 
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                if (!uiState.errorMessage.isNullOrBlank()) {
+                    ErrorBanner(message = uiState.errorMessage!!)
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = SurfaceWhite,
+                    border = BorderStroke(1.dp, CareBorder)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Text(
+                            text = "Biodata Peserta",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+
+                        OutlinedTextField(
+                            value = nik,
+                            onValueChange = { if (it.length <= 16) nik = it.filter(Char::isDigit) },
+                            label = { Text("NIK (16 digit angka)") },
+                            placeholder = { Text("Contoh: 3401010101550001", color = TextMuted) },
+                            supportingText = { Text("${nik.length}/16 digit") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = CareBlue,
+                                unfocusedBorderColor = CareBorder
+                            )
+                        )
+
+                        OutlinedTextField(
+                            value = namaLengkap,
+                            onValueChange = { namaLengkap = it },
+                            label = { Text("Nama Lengkap") },
+                            placeholder = { Text("Sesuai KTP", color = TextMuted) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = CareBlue,
+                                unfocusedBorderColor = CareBorder
+                            )
+                        )
+
+                        OutlinedTextField(
+                            value = tanggalLahir,
+                            onValueChange = { tanggalLahir = it },
+                            label = { Text("Tanggal Lahir (YYYY-MM-DD)") },
+                            placeholder = { Text("Contoh: 1955-08-17", color = TextMuted) },
+                            trailingIcon = {
+                                IconButton(onClick = { showDatePicker = true }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CalendarMonth,
+                                        contentDescription = "Pilih tanggal",
+                                        tint = CareBlue
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = CareBlue,
+                                unfocusedBorderColor = CareBorder
+                            )
+                        )
+
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Jenis Kelamin",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = TextPrimary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                listOf("Laki-laki", "Perempuan").forEach { option ->
+                                    val selected = jenisKelamin == option
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable { jenisKelamin = option },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (selected) CareBlueSoft else BackgroundLight,
+                                        border = BorderStroke(
+                                            width = if (selected) 1.5.dp else 1.dp,
+                                            color = if (selected) CareBlue else CareBorder
+                                        )
+                                    ) {
+                                        Text(
+                                            text = option,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (selected) CareBlue else TextPrimary,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 12.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = alamat,
+                            onValueChange = { alamat = it },
+                            label = { Text("Alamat Lengkap") },
+                            placeholder = { Text("Dusun / RT / RW / Desa", color = TextMuted) },
+                            minLines = 2,
+                            maxLines = 3,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = CareBlue,
+                                unfocusedBorderColor = CareBorder
+                            )
+                        )
+                    }
+                }
 
     }
