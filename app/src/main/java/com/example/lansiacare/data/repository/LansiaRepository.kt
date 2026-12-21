@@ -22,6 +22,24 @@ class LansiaRepository(private val apiService: ApiService) {
         }
     }
 
+    suspend fun getLansiaById(id: Int): Resource<Lansia> {
+        return try {
+            val response = apiService.getLansiaById(id)
+            if (response.isSuccessful) {
+                val item = response.body()?.data
+                if (item != null) {
+                    Resource.Success(item)
+                } else {
+                    Resource.Error("Data peserta lansia tidak ditemukan.")
+                }
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
+    
 
 
 
