@@ -10,5 +10,9 @@ sealed class Screen(val route: String) {
         fun createRoute(id: Int) = "lansia_detail/$id"
     }
 
+    data object LansiaForm : Screen("lansia_form?id={id}") {
+        fun createRoute(id: Int? = null): String =
+            if (id != null) "lansia_form?id=$id" else "lansia_form"
+    }
 
 }
