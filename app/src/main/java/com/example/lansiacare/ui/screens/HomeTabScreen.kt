@@ -239,44 +239,46 @@ fun HomeTabScreen(
             }
         }
 
-        // Ringkasan Statistik Posyandu
-        item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = SurfaceWhite,
-                border = BorderStroke(1.dp, CareBorder)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Ringkasan Kesehatan Posyandu",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        StatMiniBox(
-                            label = "Total Lansia",
-                            value = totalLansia.toString(),
-                            color = CareBlue,
-                            modifier = Modifier.weight(1f)
+        // Ringkasan Statistik Posyandu (hanya untuk Petugas)
+        if (session.isPetugas) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = SurfaceWhite,
+                    border = BorderStroke(1.dp, CareBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Ringkasan Kesehatan Posyandu",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
                         )
-                        StatMiniBox(
-                            label = "Sudah Diperiksa",
-                            value = checkedCount.toString(),
-                            color = StatusNormal,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatMiniBox(
-                            label = "Belum Diperiksa",
-                            value = uncheckedCount.toString(),
-                            color = StatusWarning,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            StatMiniBox(
+                                label = "Total Lansia",
+                                value = totalLansia.toString(),
+                                color = CareBlue,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatMiniBox(
+                                label = "Sudah Diperiksa",
+                                value = checkedCount.toString(),
+                                color = StatusNormal,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatMiniBox(
+                                label = "Belum Diperiksa",
+                                value = uncheckedCount.toString(),
+                                color = StatusWarning,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
