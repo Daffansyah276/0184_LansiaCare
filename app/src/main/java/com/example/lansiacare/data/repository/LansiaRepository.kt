@@ -1,11 +1,25 @@
 package com.example.lansiacare.data.repository
 
+import com.example.lansiacare.data.model.Akun
 import com.example.lansiacare.data.model.Lansia
 import com.example.lansiacare.data.model.LansiaRequest
 import com.example.lansiacare.data.model.PemeriksaanRequest
 import com.example.lansiacare.data.remote.ApiService
 
 class LansiaRepository(private val apiService: ApiService) {
+
+    suspend fun getKeluargaAccounts(): Resource<List<Akun>> {
+        return try {
+            val response = apiService.getKeluargaAccounts()
+            if (response.isSuccessful) {
+                Resource.Success(response.body()?.data ?: emptyList())
+            } else {
+                NetworkUtils.parseError(response)
+            }
+        } catch (e: Exception) {
+            NetworkUtils.handleException(e)
+        }
+    }
 
     suspend fun getAllLansia(search: String? = null): Resource<List<Lansia>> {
         return try {
