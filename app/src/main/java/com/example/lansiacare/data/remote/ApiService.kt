@@ -40,6 +40,9 @@ interface ApiService {
     @PUT("auth/profile")
     suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<ApiResponse<Akun>>
 
+    @GET("auth/keluarga")
+    suspend fun getKeluargaAccounts(): Response<ApiResponse<List<Akun>>>
+
     // ===== Lansia & Pemeriksaan Vital =====
     @GET("lansia")
     suspend fun getAllLansia(@Query("search") search: String? = null): Response<ApiResponse<List<Lansia>>>
