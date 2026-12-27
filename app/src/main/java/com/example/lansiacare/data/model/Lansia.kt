@@ -41,7 +41,9 @@ data class LansiaRequest(
     @SerializedName("gula_darah")
     val gulaDarah: Int? = null,
     @SerializedName("tanggal_periksa")
-    val tanggalPeriksa: String? = null
+    val tanggalPeriksa: String? = null,
+    @SerializedName("id_akun")
+    val idAkun: Int? = null
 )
 
 data class PemeriksaanRequest(
