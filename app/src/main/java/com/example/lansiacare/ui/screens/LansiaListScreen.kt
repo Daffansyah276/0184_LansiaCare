@@ -79,7 +79,7 @@ fun LansiaListScreen(
                         color = TextPrimary
                     )
                     Text(
-                        text = if (isPetugas) "Kelola biodata & hasil pemeriksaan" else "Mode pemantauan (hanya baca)",
+                        text = if (isPetugas) "Kelola biodata & hasil pemeriksaan" else "Riwayat & hasil pemeriksaan keluarga Anda",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -159,7 +159,7 @@ fun LansiaListScreen(
                         } else if (isPetugas) {
                             "Tekan tombol + di kanan bawah untuk mendaftarkan peserta lansia baru."
                         } else {
-                            "Belum ada data peserta lansia yang tercatat di Posyandu."
+                            "Belum ada data peserta lansia yang ditautkan ke akun keluarga Anda."
                         },
                         icon = Icons.Rounded.Elderly
                     )
