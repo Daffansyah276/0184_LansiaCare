@@ -2,6 +2,7 @@ package com.example.lansiacare.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lansiacare.data.model.Akun
 import com.example.lansiacare.data.model.Lansia
 import com.example.lansiacare.data.model.LansiaRequest
 import com.example.lansiacare.data.model.PemeriksaanRequest
@@ -26,6 +27,7 @@ data class LansiaUiState(
     val isSubmitting: Boolean = false,
     val lansiaList: List<Lansia> = emptyList(),
     val selectedLansia: Lansia? = null,
+    val keluargaAccounts: List<Akun> = emptyList(),
     val searchQuery: String = "",
     val activeFilter: LansiaFilter = LansiaFilter.SEMUA,
     val errorMessage: String? = null,
@@ -50,6 +52,17 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
     val uiState: StateFlow<LansiaUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
+
+    fun loadKeluargaAccounts() {
+        viewModelScope.launch {
+            when (val result = repository.getKeluargaAccounts()) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(keluargaAccounts = result.data)
+                }
+                else -> Unit
+            }
+        }
+    }
 
     fun loadLansia(search: String = _uiState.value.searchQuery) {
         viewModelScope.launch {
@@ -119,7 +132,8 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
         alamat: String,
         tensiSistolikText: String,
         tensiDiastolikText: String,
-        gulaDarahText: String
+        gulaDarahText: String,
+        idAkun: Int? = null
     ) {
         val cleanNik = nik.trim()
         val cleanNama = namaLengkap.trim()
@@ -153,7 +167,8 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
             tensiSistolik = sistolik.value,
             tensiDiastolik = diastolik.value,
             gulaDarah = gula.value,
-            tanggalPeriksa = if (hasVital) DateUtils.todayIso() else null
+            tanggalPeriksa = if (hasVital) DateUtils.todayIso() else null,
+            idAkun = idAkun
         )
 
         viewModelScope.launch {
