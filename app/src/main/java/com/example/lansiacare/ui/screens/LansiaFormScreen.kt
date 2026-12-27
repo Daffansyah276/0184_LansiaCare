@@ -11,6 +11,7 @@
     import androidx.compose.foundation.layout.fillMaxWidth
     import androidx.compose.foundation.layout.height
     import androidx.compose.foundation.layout.imePadding
+    import androidx.compose.foundation.layout.navigationBarsPadding
     import androidx.compose.foundation.layout.padding
     import androidx.compose.foundation.layout.size
     import androidx.compose.foundation.rememberScrollState
@@ -19,7 +20,10 @@
     import androidx.compose.foundation.verticalScroll
     import androidx.compose.material.icons.Icons
     import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+    import androidx.compose.material.icons.rounded.ArrowDropDown
     import androidx.compose.material.icons.rounded.CalendarMonth
+    import androidx.compose.material.icons.rounded.FamilyRestroom
+    import androidx.compose.material3.AlertDialog
     import androidx.compose.material3.Button
     import androidx.compose.material3.ButtonDefaults
     import androidx.compose.material3.CenterAlignedTopAppBar
@@ -85,7 +89,13 @@
         var tensiSistolik by remember { mutableStateOf("") }
         var tensiDiastolik by remember { mutableStateOf("") }
         var gulaDarah by remember { mutableStateOf("") }
+        var selectedKeluargaId by remember { mutableStateOf<Int?>(null) }
         var showDatePicker by remember { mutableStateOf(false) }
+        var showKeluargaDialog by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            viewModel.loadKeluargaAccounts()
+        }
 
         LaunchedEffect(editingId) {
             if (editingId != null) {
@@ -100,6 +110,7 @@
                     tensiSistolik = existing.tensiSistolik?.toString() ?: ""
                     tensiDiastolik = existing.tensiDiastolik?.toString() ?: ""
                     gulaDarah = existing.gulaDarah?.toString() ?: ""
+                    selectedKeluargaId = existing.idAkun
                 } else {
                     viewModel.loadLansiaDetail(editingId)
                 }
@@ -117,6 +128,7 @@
                 tensiSistolik = existing.tensiSistolik?.toString() ?: ""
                 tensiDiastolik = existing.tensiDiastolik?.toString() ?: ""
                 gulaDarah = existing.gulaDarah?.toString() ?: ""
+                selectedKeluargaId = existing.idAkun
             }
         }
 
@@ -125,6 +137,90 @@
                 viewModel.consumeMessages()
                 onBack()
             }
+        }
+
+        if (showKeluargaDialog) {
+            AlertDialog(
+                onDismissRequest = { showKeluargaDialog = false },
+                title = {
+                    Text(
+                        text = "Pilih Akun Keluarga",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    selectedKeluargaId = null
+                                    showKeluargaDialog = false
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selectedKeluargaId == null) CareBlueSoft else BackgroundLight,
+                            border = BorderStroke(1.dp, if (selectedKeluargaId == null) CareBlue else CareBorder)
+                        ) {
+                            Text(
+                                text = "Tidak ada / Belum ditautkan",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (selectedKeluargaId == null) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selectedKeluargaId == null) CareBlue else TextPrimary,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+
+                        if (uiState.keluargaAccounts.isEmpty()) {
+                            Text(
+                                text = "Belum ada akun Keluarga yang terdaftar.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        } else {
+                            uiState.keluargaAccounts.forEach { akun ->
+                                val isSelected = selectedKeluargaId == akun.idAkun
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            selectedKeluargaId = akun.idAkun
+                                            showKeluargaDialog = false
+                                        },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSelected) CareBlueSoft else BackgroundLight,
+                                    border = BorderStroke(1.dp, if (isSelected) CareBlue else CareBorder)
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp)) {
+                                        Text(
+                                            text = akun.namaLengkap,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                            color = if (isSelected) CareBlue else TextPrimary
+                                        )
+                                        Text(
+                                            text = "@${akun.username}",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = TextSecondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showKeluargaDialog = false }) {
+                        Text("Tutup", color = TextSecondary)
+                    }
+                }
+            )
         }
 
         if (showDatePicker) {
@@ -178,6 +274,53 @@
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceWhite)
                 )
+            },
+            bottomBar = {
+                Surface(
+                    color = SurfaceWhite,
+                    shadowElevation = 8.dp
+                ) {
+                    Button(
+                        onClick = {
+                            viewModel.saveLansia(
+                                editingId = editingId,
+                                nik = nik,
+                                namaLengkap = namaLengkap,
+                                tanggalLahir = tanggalLahir,
+                                jenisKelamin = jenisKelamin,
+                                alamat = alamat,
+                                tensiSistolikText = tensiSistolik,
+                                tensiDiastolikText = tensiDiastolik,
+                                gulaDarahText = gulaDarah,
+                                idAkun = selectedKeluargaId
+                            )
+                        },
+                        enabled = !uiState.isSubmitting,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .imePadding()
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
+                    ) {
+                        if (uiState.isSubmitting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = Color.White,
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = if (isEdit) "Simpan Perubahan" else "Simpan Peserta Lansia",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
             }
         ) { innerPadding ->
             Column(
@@ -317,6 +460,59 @@
                                 unfocusedBorderColor = CareBorder
                             )
                         )
+
+                        val selectedAkun = uiState.keluargaAccounts.find { it.idAkun == selectedKeluargaId }
+                        val keluargaLabel = selectedAkun?.let { "${it.namaLengkap} (@${it.username})" }
+                            ?: "Belum ditautkan (opsional)"
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { showKeluargaDialog = true },
+                            shape = RoundedCornerShape(14.dp),
+                            color = BackgroundLight,
+                            border = BorderStroke(1.dp, CareBorder)
+                        ) {
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.FamilyRestroom,
+                                            contentDescription = null,
+                                            tint = CareBlue
+                                        )
+                                        Column {
+                                            Text(
+                                                text = "Akun Keluarga Pemantau",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = TextSecondary
+                                            )
+                                            Text(
+                                                text = keluargaLabel,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                fontWeight = FontWeight.Medium,
+                                                color = TextPrimary
+                                            )
+                                        }
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Rounded.ArrowDropDown,
+                                        contentDescription = "Pilih akun keluarga",
+                                        tint = CareBlue
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -386,45 +582,6 @@
                                 focusedBorderColor = CareBlue,
                                 unfocusedBorderColor = CareBorder
                             )
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Button(
-                    onClick = {
-                        viewModel.saveLansia(
-                            editingId = editingId,
-                            nik = nik,
-                            namaLengkap = namaLengkap,
-                            tanggalLahir = tanggalLahir,
-                            jenisKelamin = jenisKelamin,
-                            alamat = alamat,
-                            tensiSistolikText = tensiSistolik,
-                            tensiDiastolikText = tensiDiastolik,
-                            gulaDarahText = gulaDarah
-                        )
-                    },
-                    enabled = !uiState.isSubmitting,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
-                ) {
-                    if (uiState.isSubmitting) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = Color.White,
-                            strokeWidth = 2.5.dp
-                        )
-                    } else {
-                        Text(
-                            text = if (isEdit) "Simpan Perubahan" else "Simpan Peserta Lansia",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
                         )
                     }
                 }
