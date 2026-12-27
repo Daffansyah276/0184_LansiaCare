@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -146,6 +147,49 @@ fun JadwalFormScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceWhite)
             )
+        },
+        bottomBar = {
+            Surface(
+                color = SurfaceWhite,
+                shadowElevation = 8.dp
+            ) {
+                Button(
+                    onClick = {
+                        viewModel.saveJadwal(
+                            editingId = editingId,
+                            namaKegiatan = namaKegiatan,
+                            tanggal = tanggal,
+                            waktu = waktu,
+                            lokasi = lokasi,
+                            keterangan = keterangan
+                        )
+                    },
+                    enabled = !uiState.isSubmitting,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
+                ) {
+                    if (uiState.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = Color.White,
+                            strokeWidth = 2.5.dp
+                        )
+                    } else {
+                        Text(
+                            text = if (isEdit) "Simpan Perubahan" else "Simpan Jadwal",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         Column(
@@ -249,42 +293,6 @@ fun JadwalFormScreen(
                             focusedBorderColor = CareBlue,
                             unfocusedBorderColor = CareBorder
                         )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Button(
-                onClick = {
-                    viewModel.saveJadwal(
-                        editingId = editingId,
-                        namaKegiatan = namaKegiatan,
-                        tanggal = tanggal,
-                        waktu = waktu,
-                        lokasi = lokasi,
-                        keterangan = keterangan
-                    )
-                },
-                enabled = !uiState.isSubmitting,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CareBlue)
-            ) {
-                if (uiState.isSubmitting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        color = Color.White,
-                        strokeWidth = 2.5.dp
-                    )
-                } else {
-                    Text(
-                        text = if (isEdit) "Simpan Perubahan" else "Simpan Jadwal",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
                     )
                 }
             }
