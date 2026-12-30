@@ -568,9 +568,9 @@ private fun VitalExamDialog(
                     val dia = diastolik.toIntOrNull()
                     val gul = gula.toIntOrNull()
                     when {
-                        sis == null || sis !in 40..300 -> localError = "Sistolik harus 40–300 mmHg."
+                        sis == null || sis !in 40..200 -> localError = "Sistolik harus 40–200 mmHg."
                         dia == null || dia !in 20..200 -> localError = "Diastolik harus 20–200 mmHg."
-                        gul == null || gul !in 20..1000 -> localError = "Gula darah harus 20–1000 mg/dL."
+                        gul == null || gul !in 20..200 -> localError = "Gula darah harus 20–200 mg/dL."
                         else -> onSave(sistolik, diastolik, gula)
                     }
                 },
