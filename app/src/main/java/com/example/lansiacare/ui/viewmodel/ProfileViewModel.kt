@@ -46,7 +46,11 @@ class ProfileViewModel(private val authRepository: AuthRepository) : ViewModel()
 
     fun updateProfile(namaLengkap: String, username: String, newPassword: String) {
         if (namaLengkap.isBlank() || username.isBlank()) {
-            _uiState.value = _uiState.value.copy(errorMessage = "Nama lengkap dan username wajib diisi.")
+            _uiState.value = _uiState.value.copy(errorMessage = "Nama lengkap dan email wajib diisi.")
+            return
+        }
+        if (namaLengkap.any { it.isDigit() }) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Nama lengkap tidak boleh mengandung angka.")
             return
         }
         if (newPassword.isNotBlank() && newPassword.length < 6) {
