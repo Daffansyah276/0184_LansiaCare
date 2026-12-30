@@ -148,6 +148,10 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
             _uiState.value = _uiState.value.copy(errorMessage = "Nama lengkap, tanggal lahir, dan alamat wajib diisi.")
             return
         }
+        if (cleanNama.any { it.isDigit() }) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Nama lengkap tidak boleh mengandung angka.")
+            return
+        }
         if (!cleanTgl.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
             _uiState.value = _uiState.value.copy(errorMessage = "Format tanggal lahir harus YYYY-MM-DD.")
             return
