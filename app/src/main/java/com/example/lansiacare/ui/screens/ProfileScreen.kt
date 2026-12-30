@@ -179,7 +179,7 @@ fun ProfileScreen(
                             color = TextPrimary
                         )
                         Text(
-                            text = "@${uiState.profile?.username ?: session.username ?: "-"}",
+                            text = uiState.profile?.username ?: session.username ?: "-",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -190,32 +190,34 @@ fun ProfileScreen(
             }
         }
 
-        // Mini Overview Grid (CareSync Profile Health Overview style)
+        // Mini Overview Grid (Peserta Lansia hanya untuk Petugas)
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    color = CareBlueSoft,
-                    border = BorderStroke(1.dp, CareBorder)
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Icon(Icons.Rounded.Elderly, contentDescription = null, tint = CareBlue)
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "$totalLansia",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = CareBlue
-                        )
-                        Text(
-                            text = "Peserta Lansia",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary
-                        )
+                if (session.isPetugas) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = CareBlueSoft,
+                        border = BorderStroke(1.dp, CareBorder)
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Icon(Icons.Rounded.Elderly, contentDescription = null, tint = CareBlue)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "$totalLansia",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = CareBlue
+                            )
+                            Text(
+                                text = "Peserta Lansia",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextSecondary
+                            )
+                        }
                     }
                 }
                 Surface(
@@ -270,7 +272,7 @@ fun ProfileScreen(
 
                     OutlinedTextField(
                         value = namaLengkap,
-                        onValueChange = { namaLengkap = it },
+                        onValueChange = { namaLengkap = it.filterNot(Char::isDigit) },
                         label = { Text("Nama Lengkap") },
                         leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = CareBlue) },
                         singleLine = true,
@@ -285,7 +287,7 @@ fun ProfileScreen(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Username atau Email") },
+                        label = { Text("Email") },
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = CareBlue) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
