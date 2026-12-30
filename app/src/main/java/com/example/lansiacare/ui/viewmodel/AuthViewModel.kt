@@ -32,14 +32,19 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun login(username: String, password: String) {
-        if (username.isBlank() || password.isBlank()) {
-            _uiState.value = AuthUiState(errorMessage = "Username/email dan kata sandi wajib diisi.")
+    fun login(email: String, password: String) {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || password.isBlank()) {
+            _uiState.value = AuthUiState(errorMessage = "Email dan kata sandi wajib diisi.")
+            return
+        }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.value = AuthUiState(errorMessage = "Format alamat email tidak valid.")
             return
         }
         viewModelScope.launch {
             _uiState.value = AuthUiState(isLoading = true)
-            when (val result = authRepository.login(username, password)) {
+            when (val result = authRepository.login(cleanEmail, password)) {
                 is Resource.Success -> {
                     _uiState.value = AuthUiState(
                         isLoading = false,
@@ -70,12 +75,12 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
                 _uiState.value = AuthUiState(errorMessage = "Semua kolom wajib harus diisi.")
                 return
             }
-            username.contains("@") && !android.util.Patterns.EMAIL_ADDRESS.matcher(username.trim()).matches() -> {
-                _uiState.value = AuthUiState(errorMessage = "Format alamat email tidak valid.")
+            namaLengkap.any { it.isDigit() } -> {
+                _uiState.value = AuthUiState(errorMessage = "Nama lengkap tidak boleh mengandung angka.")
                 return
             }
-            !username.contains("@") && (username.trim().length < 3 || username.trim().contains(" ")) -> {
-                _uiState.value = AuthUiState(errorMessage = "Username minimal 3 karakter dan tanpa spasi.")
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(username.trim()).matches() -> {
+                _uiState.value = AuthUiState(errorMessage = "Format alamat email tidak valid.")
                 return
             }
             password.length < 6 -> {
