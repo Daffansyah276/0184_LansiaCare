@@ -514,12 +514,26 @@ private fun VitalExamDialog(
                     )
                 }
 
+                val sisVal = sistolik.toIntOrNull()
+                val sisError = sistolik.isNotEmpty() && (sisVal == null || sisVal !in 40..200)
+                val diaVal = diastolik.toIntOrNull()
+                val diaError = diastolik.isNotEmpty() && (diaVal == null || diaVal !in 20..200)
+                val gulaVal = gula.toIntOrNull()
+                val gulaError = gula.isNotEmpty() && (gulaVal == null || gulaVal !in 20..200)
+
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = sistolik,
-                        onValueChange = { sistolik = it.filter(Char::isDigit) },
+                        onValueChange = { input ->
+                            val digits = input.filter(Char::isDigit)
+                            if (digits.length <= 3) sistolik = digits
+                        },
                         label = { Text("Sistolik (mmHg)") },
                         placeholder = { Text("120") },
+                        isError = sisError,
+                        supportingText = {
+                            Text(if (sisError) "40–200 mmHg" else "Maks. 200")
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -531,9 +545,16 @@ private fun VitalExamDialog(
                     )
                     OutlinedTextField(
                         value = diastolik,
-                        onValueChange = { diastolik = it.filter(Char::isDigit) },
+                        onValueChange = { input ->
+                            val digits = input.filter(Char::isDigit)
+                            if (digits.length <= 3) diastolik = digits
+                        },
                         label = { Text("Diastolik (mmHg)") },
                         placeholder = { Text("80") },
+                        isError = diaError,
+                        supportingText = {
+                            Text(if (diaError) "20–200 mmHg" else "Maks. 200")
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -547,9 +568,16 @@ private fun VitalExamDialog(
 
                 OutlinedTextField(
                     value = gula,
-                    onValueChange = { gula = it.filter(Char::isDigit) },
+                    onValueChange = { input ->
+                        val digits = input.filter(Char::isDigit)
+                        if (digits.length <= 3) gula = digits
+                    },
                     label = { Text("Kadar Gula Darah (mg/dL)") },
                     placeholder = { Text("Contoh: 110") },
+                    isError = gulaError,
+                    supportingText = {
+                        Text(if (gulaError) "Rentang 20–200 mg/dL (maksimal 200)" else "Maksimal 200 mg/dL")
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
