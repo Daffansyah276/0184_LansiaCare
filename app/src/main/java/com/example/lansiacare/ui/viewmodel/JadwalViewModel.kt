@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 data class JadwalUiState(
     val isLoading: Boolean = false,
@@ -87,6 +89,29 @@ class JadwalViewModel(private val repository: JadwalRepository) : ViewModel() {
                 )
                 return
             }
+        }
+
+        val parsedDate = try {
+            LocalDate.parse(cleanTanggal, DateTimeFormatter.ISO_LOCAL_DATE)
+        } catch (_: Exception) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "Tanggal pelaksanaan tidak valid."
+            )
+            return
+        }
+        val today = LocalDate.now()
+        val maxDate = today.plusYears(5)
+        if (parsedDate.isBefore(today)) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "Tanggal pelaksanaan tidak boleh di masa lalu."
+            )
+            return
+        }
+        if (parsedDate.isAfter(maxDate)) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "Tanggal pelaksanaan maksimal 5 tahun ke depan."
+            )
+            return
         }
 
         val request = JadwalRequest(
