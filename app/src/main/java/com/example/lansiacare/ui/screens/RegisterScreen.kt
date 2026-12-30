@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MedicalServices
@@ -121,7 +122,7 @@ fun RegisterScreen(
         LabeledTextField(
             label = "Nama Lengkap",
             value = namaLengkap,
-            onValueChange = { namaLengkap = it },
+            onValueChange = { namaLengkap = it.filterNot(Char::isDigit) },
             placeholder = "Contoh: Siti Aminah",
             leadingIcon = Icons.Rounded.Badge,
             imeAction = ImeAction.Next
@@ -130,11 +131,11 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(14.dp))
 
         LabeledTextField(
-            label = "Username atau Email",
+            label = "Email",
             value = username,
             onValueChange = { username = it },
-            placeholder = "Contoh: siti_aminah atau email@domain.com",
-            leadingIcon = Icons.Rounded.Person,
+            placeholder = "Contoh: siti@email.com",
+            leadingIcon = Icons.Rounded.Email,
             keyboardType = KeyboardType.Email,
             imeAction = ImeAction.Next
         )
