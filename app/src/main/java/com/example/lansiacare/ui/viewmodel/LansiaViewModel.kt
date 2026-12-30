@@ -169,9 +169,9 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
             return
         }
 
-        val sistolik = parseVitalInt(tensiSistolikText, "Tekanan darah sistolik", 40, 300) ?: return
+        val sistolik = parseVitalInt(tensiSistolikText, "Tekanan darah sistolik", 40, 200) ?: return
         val diastolik = parseVitalInt(tensiDiastolikText, "Tekanan darah diastolik", 20, 200) ?: return
-        val gula = parseVitalInt(gulaDarahText, "Kadar gula darah", 20, 1000) ?: return
+        val gula = parseVitalInt(gulaDarahText, "Kadar gula darah", 20, 200) ?: return
 
         val hasVital = sistolik.value != null || diastolik.value != null || gula.value != null
         val request = LansiaRequest(
@@ -226,16 +226,16 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
         val gula = gulaText.trim().toIntOrNull()
 
         when {
-            sis == null || sis !in 40..300 -> {
-                _uiState.value = _uiState.value.copy(errorMessage = "Tensi sistolik harus bilangan bulat 40–300 mmHg.")
+            sis == null || sis !in 40..200 -> {
+                _uiState.value = _uiState.value.copy(errorMessage = "Tensi sistolik harus bilangan bulat 40–200 mmHg.")
                 return
             }
             dia == null || dia !in 20..200 -> {
                 _uiState.value = _uiState.value.copy(errorMessage = "Tensi diastolik harus bilangan bulat 20–200 mmHg.")
                 return
             }
-            gula == null || gula !in 20..1000 -> {
-                _uiState.value = _uiState.value.copy(errorMessage = "Kadar gula darah harus bilangan bulat 20–1000 mg/dL.")
+            gula == null || gula !in 20..200 -> {
+                _uiState.value = _uiState.value.copy(errorMessage = "Kadar gula darah harus bilangan bulat 20–200 mg/dL.")
                 return
             }
         }
