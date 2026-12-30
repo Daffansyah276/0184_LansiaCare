@@ -17,8 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -114,7 +114,7 @@ fun LoginScreen(
 
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "Username atau Email",
+                text = "Email",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary
@@ -124,9 +124,9 @@ fun LoginScreen(
                 value = username,
                 onValueChange = { username = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Masukkan username atau email", color = TextMuted) },
+                placeholder = { Text("Masukkan alamat email", color = TextMuted) },
                 leadingIcon = {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = CareBlue)
+                    Icon(Icons.Rounded.Email, contentDescription = null, tint = CareBlue)
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
