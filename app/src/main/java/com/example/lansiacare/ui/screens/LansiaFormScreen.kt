@@ -371,7 +371,7 @@
 
                         OutlinedTextField(
                             value = namaLengkap,
-                            onValueChange = { namaLengkap = it },
+                            onValueChange = { namaLengkap = it.filterNot(Char::isDigit) },
                             label = { Text("Nama Lengkap") },
                             placeholder = { Text("Sesuai KTP", color = TextMuted) },
                             singleLine = true,
