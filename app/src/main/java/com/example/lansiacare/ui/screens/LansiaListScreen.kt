@@ -102,38 +102,40 @@ fun LansiaListScreen(
                 placeholder = "Cari nama lengkap atau NIK..."
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            if (isPetugas) {
+                Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = uiState.activeFilter == LansiaFilter.SEMUA,
-                    onClick = { onFilterChange(LansiaFilter.SEMUA) },
-                    label = { Text("Semua") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CareBlueSoft,
-                        selectedLabelColor = CareBlue
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = uiState.activeFilter == LansiaFilter.SEMUA,
+                        onClick = { onFilterChange(LansiaFilter.SEMUA) },
+                        label = { Text("Semua") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = CareBlueSoft,
+                            selectedLabelColor = CareBlue
+                        )
                     )
-                )
-                FilterChip(
-                    selected = uiState.activeFilter == LansiaFilter.SUDAH_DIPERIKSA,
-                    onClick = { onFilterChange(LansiaFilter.SUDAH_DIPERIKSA) },
-                    label = { Text("Sudah Diperiksa") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CareBlueSoft,
-                        selectedLabelColor = CareBlue
+                    FilterChip(
+                        selected = uiState.activeFilter == LansiaFilter.SUDAH_DIPERIKSA,
+                        onClick = { onFilterChange(LansiaFilter.SUDAH_DIPERIKSA) },
+                        label = { Text("Sudah Diperiksa") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = CareBlueSoft,
+                            selectedLabelColor = CareBlue
+                        )
                     )
-                )
-                FilterChip(
-                    selected = uiState.activeFilter == LansiaFilter.BELUM_DIPERIKSA,
-                    onClick = { onFilterChange(LansiaFilter.BELUM_DIPERIKSA) },
-                    label = { Text("Belum Diperiksa") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = CareBlueSoft,
-                        selectedLabelColor = CareBlue
+                    FilterChip(
+                        selected = uiState.activeFilter == LansiaFilter.BELUM_DIPERIKSA,
+                        onClick = { onFilterChange(LansiaFilter.BELUM_DIPERIKSA) },
+                        label = { Text("Belum Diperiksa") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = CareBlueSoft,
+                            selectedLabelColor = CareBlue
+                        )
                     )
-                )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -146,7 +148,7 @@ fun LansiaListScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            val items = uiState.filteredList
+            val items = if (isPetugas) uiState.filteredList else uiState.lansiaList
             when {
                 uiState.isLoading && items.isEmpty() -> {
                     LoadingStateView("Memuat daftar peserta lansia...")
