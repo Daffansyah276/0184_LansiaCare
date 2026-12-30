@@ -226,6 +226,31 @@
             )
         }
 
+        if (!uiState.errorMessage.isNullOrBlank()) {
+            AlertDialog(
+                onDismissRequest = { viewModel.consumeMessages() },
+                title = {
+                    Text(
+                        text = "Periksa Data",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Text(
+                        text = uiState.errorMessage!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.consumeMessages() }) {
+                        Text("Mengerti", color = CareBlue, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
         if (showDatePicker) {
             val defaultDisplayedMillis = remember(tanggalLahir) {
                 val parsed = try {
@@ -571,12 +596,26 @@
                             color = TextSecondary
                         )
 
+                        val sisVal = tensiSistolik.toIntOrNull()
+                        val sisError = tensiSistolik.isNotEmpty() && (sisVal == null || sisVal !in 40..200)
+                        val diaVal = tensiDiastolik.toIntOrNull()
+                        val diaError = tensiDiastolik.isNotEmpty() && (diaVal == null || diaVal !in 20..200)
+                        val gulaVal = gulaDarah.toIntOrNull()
+                        val gulaError = gulaDarah.isNotEmpty() && (gulaVal == null || gulaVal !in 20..200)
+
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedTextField(
                                 value = tensiSistolik,
-                                onValueChange = { tensiSistolik = it.filter(Char::isDigit) },
+                                onValueChange = { input ->
+                                    val digits = input.filter(Char::isDigit)
+                                    if (digits.length <= 3) tensiSistolik = digits
+                                },
                                 label = { Text("Sistolik (mmHg)") },
                                 placeholder = { Text("120") },
+                                isError = sisError,
+                                supportingText = {
+                                    Text(if (sisError) "Rentang 40–200 mmHg" else "Maks. 200 mmHg")
+                                },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f),
@@ -588,9 +627,16 @@
                             )
                             OutlinedTextField(
                                 value = tensiDiastolik,
-                                onValueChange = { tensiDiastolik = it.filter(Char::isDigit) },
+                                onValueChange = { input ->
+                                    val digits = input.filter(Char::isDigit)
+                                    if (digits.length <= 3) tensiDiastolik = digits
+                                },
                                 label = { Text("Diastolik (mmHg)") },
                                 placeholder = { Text("80") },
+                                isError = diaError,
+                                supportingText = {
+                                    Text(if (diaError) "Rentang 20–200 mmHg" else "Maks. 200 mmHg")
+                                },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.weight(1f),
@@ -604,9 +650,16 @@
 
                         OutlinedTextField(
                             value = gulaDarah,
-                            onValueChange = { gulaDarah = it.filter(Char::isDigit) },
+                            onValueChange = { input ->
+                                val digits = input.filter(Char::isDigit)
+                                if (digits.length <= 3) gulaDarah = digits
+                            },
                             label = { Text("Kadar Gula Darah (mg/dL)") },
                             placeholder = { Text("Contoh: 110") },
+                            isError = gulaError,
+                            supportingText = {
+                                Text(if (gulaError) "Rentang 20–200 mg/dL (maksimal 200)" else "Maksimal 200 mg/dL")
+                            },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
