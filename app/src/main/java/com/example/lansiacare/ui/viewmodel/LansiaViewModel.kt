@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 enum class LansiaFilter {
     SEMUA,
@@ -154,6 +156,16 @@ class LansiaViewModel(private val repository: LansiaRepository) : ViewModel() {
         }
         if (!cleanTgl.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
             _uiState.value = _uiState.value.copy(errorMessage = "Format tanggal lahir harus YYYY-MM-DD.")
+            return
+        }
+        val parsedBirthDate = try {
+            LocalDate.parse(cleanTgl, DateTimeFormatter.ISO_LOCAL_DATE)
+        } catch (_: Exception) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Tanggal lahir tidak valid.")
+            return
+        }
+        if (parsedBirthDate.year !in 1920..1985) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Tahun lahir peserta lansia harus antara 1920 hingga 1985.")
             return
         }
 
