@@ -37,6 +37,7 @@
     import androidx.compose.material3.OutlinedTextField
     import androidx.compose.material3.OutlinedTextFieldDefaults
     import androidx.compose.material3.Scaffold
+    import androidx.compose.material3.SelectableDates
     import androidx.compose.material3.Surface
     import androidx.compose.material3.Text
     import androidx.compose.material3.TextButton
@@ -67,7 +68,9 @@
     import com.example.lansiacare.ui.theme.TextSecondary
     import com.example.lansiacare.ui.viewmodel.LansiaViewModel
     import java.time.Instant
+    import java.time.LocalDate
     import java.time.ZoneId
+    import java.time.ZoneOffset
     import java.time.format.DateTimeFormatter
     import androidx.compose.ui.text.style.TextAlign
 
@@ -224,7 +227,37 @@
         }
 
         if (showDatePicker) {
-            val datePickerState = rememberDatePickerState()
+            val defaultDisplayedMillis = remember(tanggalLahir) {
+                val parsed = try {
+                    if (tanggalLahir.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
+                        LocalDate.parse(tanggalLahir, DateTimeFormatter.ISO_LOCAL_DATE)
+                    } else null
+                } catch (_: Exception) {
+                    null
+                }
+                val initialDate = if (parsed != null && parsed.year in 1920..1985) {
+                    parsed
+                } else {
+                    LocalDate.of(1960, 1, 1)
+                }
+                initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            }
+            val datePickerState = rememberDatePickerState(
+                initialDisplayedMonthMillis = defaultDisplayedMillis,
+                yearRange = 1920..1985,
+                selectableDates = object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                        val date = Instant.ofEpochMilli(utcTimeMillis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                        return date.year in 1920..1985
+                    }
+
+                    override fun isSelectableYear(year: Int): Boolean {
+                        return year in 1920..1985
+                    }
+                }
+            )
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },
                 confirmButton = {
